@@ -59,7 +59,8 @@ export async function readParallelEventStream<Payload>(
         throw invalid();
       }
       while (true) {
-        const boundary = /\r?\n\r?\n|\r\r/.exec(pending);
+        // SSE allows mixed line endings. A single CRLF must never count as a blank line.
+        const boundary = /(?:\r\n|\r(?!\n)|\n){2}/.exec(pending);
         if (!boundary) break;
         const frame = pending.slice(0, boundary.index);
         pending = pending.slice(boundary.index + boundary[0].length);
